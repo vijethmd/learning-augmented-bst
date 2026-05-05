@@ -1,0 +1,262 @@
+:root {
+  color-scheme: light;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(255, 180, 102, 0.25), transparent 35%),
+    radial-gradient(circle at top right, rgba(61, 140, 255, 0.18), transparent 30%),
+    linear-gradient(180deg, #f6efe6 0%, #f2f6fb 52%, #eef3f8 100%);
+  color: #132033;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app-shell {
+  width: min(1240px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 32px 0 56px;
+}
+
+.hero,
+.panel,
+.metric-card {
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(19, 32, 51, 0.08);
+  box-shadow: 0 24px 60px rgba(19, 32, 51, 0.08);
+}
+
+.hero {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 2fr 1fr;
+  border-radius: 28px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.hero h1,
+.panel h2 {
+  font-family: "Iowan Old Style", "Palatino Linotype", serif;
+  margin: 0;
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 3vw, 4rem);
+  line-height: 0.95;
+  max-width: 11ch;
+}
+
+.hero-summary,
+.panel p,
+.metric-card span {
+  line-height: 1.6;
+}
+
+.hero-note {
+  border-radius: 22px;
+  padding: 22px;
+  background: linear-gradient(180deg, rgba(21, 71, 132, 0.94), rgba(10, 39, 74, 0.98));
+  color: #f9fbff;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.hero-note p,
+.hero-note span {
+  margin: 0;
+}
+
+.hero-note strong {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: #c2551a;
+  margin: 0 0 8px;
+}
+
+.panel {
+  border-radius: 24px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.panel-heading {
+  margin-bottom: 16px;
+}
+
+.panel-heading h2 {
+  font-size: 1.6rem;
+}
+
+.control-grid,
+.metrics-grid,
+.stack-layout {
+  display: grid;
+  gap: 16px;
+}
+
+.control-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.control-grid label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.control-grid span {
+  font-size: 0.92rem;
+}
+
+.control-grid input,
+.control-grid select {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(19, 32, 51, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 12px 14px;
+}
+
+.metrics-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.metric-card {
+  border-radius: 22px;
+  padding: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.metric-card p,
+.metric-card span {
+  margin: 0;
+}
+
+.metric-card strong {
+  font-size: 2rem;
+}
+
+.metric-card.learned {
+  border-color: rgba(10, 122, 79, 0.18);
+}
+
+.metric-card.random {
+  border-color: rgba(22, 94, 162, 0.18);
+}
+
+.stack-layout {
+  grid-template-columns: 1fr;
+}
+
+.bars {
+  display: grid;
+  align-items: end;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(16px, 1fr));
+  min-height: 280px;
+}
+
+.bar-column {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 999px 999px 12px 12px;
+  min-height: 8px;
+}
+
+.bar-column span {
+  font-size: 0.74rem;
+  color: #4c5d72;
+}
+
+.tree-scroll {
+  overflow: auto;
+  padding-bottom: 6px;
+  border-radius: 18px;
+  background: rgba(246, 249, 252, 0.72);
+  border: 1px solid rgba(19, 32, 51, 0.08);
+}
+
+.tree-svg {
+  display: block;
+  min-width: 100%;
+}
+
+.tree-edge {
+  stroke: rgba(19, 32, 51, 0.24);
+  stroke-width: 2;
+}
+
+.tree-panel.learned .tree-card {
+  fill: #ffe5c9;
+  stroke: rgba(194, 85, 26, 0.22);
+}
+
+.tree-panel.random .tree-card {
+  fill: #d8ebff;
+  stroke: rgba(22, 94, 162, 0.2);
+}
+
+.tree-card {
+  stroke-width: 1.5;
+  filter: drop-shadow(0 12px 20px rgba(19, 32, 51, 0.08));
+}
+
+.tree-key {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #132033;
+}
+
+.tree-meta {
+  font-size: 11px;
+  fill: #405268;
+}
+
+.insights code {
+  white-space: pre-wrap;
+}
+
+.status {
+  font-weight: 600;
+}
+
+.status.error {
+  color: #992b2b;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    max-width: none;
+  }
+}

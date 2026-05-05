@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Notes - Learning-Augmented Binary Search Trees</title>
+    <style>
+      :root {
+        --bg: #f5f1ea;
+        --panel: #ffffffd9;
+        --text: #18263a;
+        --muted: #56667c;
+        --line: rgba(24, 38, 58, 0.12);
+        --warm: #c85b1f;
+        --cool: #2167a7;
+        --good: #117a55;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(200, 91, 31, 0.11), transparent 30%),
+          radial-gradient(circle at top right, rgba(33, 103, 167, 0.12), transparent 28%),
+          linear-gradient(180deg, #f8f2ea 0%, #eef3fb 100%);
+      }
+
+      .page {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 60px;
+      }
+
+      .hero,
+      .toc,
+      .section,
+      .mini-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        box-shadow: 0 22px 46px rgba(24, 38, 58, 0.08);
+      }
+
+      .hero,
+      .toc,
+      .section {
+        padding: 28px;
+        margin-bottom: 18px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--warm);
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: "Iowan Old Style", "Palatino Linotype", serif;
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(2.5rem, 4vw, 4.8rem);
+        line-height: 0.96;
+        max-width: 11ch;
+      }
+
+      h2 {
+        font-size: 2rem;
+        margin-bottom: 14px;
+      }
+
+      h3 {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+      }
+
+      p,
+      li {
+        line-height: 1.72;
+      }
+
+      .hero-side {
+        border-radius: 22px;
+        padding: 20px;
+        background: linear-gradient(180deg, rgba(20, 38, 58, 0.96), rgba(20, 74, 122, 0.94));
+        color: white;
+      }
+
+      .hero-side p,
+      .hero-side li {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .hero-side ul {
+        margin: 10px 0 0;
+        padding-left: 20px;
+      }
+
+      .toc ul {
+        columns: 2;
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .toc li {
+        margin: 8px 0;
+      }
+
+      .toc a {
+        color: var(--cool);
+        text-decoration: none;
+      }
+
+      .grid-2,
+      .grid-3 {
+        display: grid;
+        gap: 16px;
+      }
+
+      .grid-2 {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .mini-card {
+        padding: 18px;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .warm {
+        color: var(--warm);
+        background: rgba(200, 91, 31, 0.1);
+      }
+
+      .cool {
+        color: var(--cool);
+        background: rgba(33, 103, 167, 0.1);
+      }
+
+      .good {
+        color: var(--good);
+        background: rgba(17, 122, 85, 0.1);
+      }
+
+      .callout {
+        margin: 16px 0;
+        padding: 16px 18px;
+        border-left: 5px solid var(--warm);
+        border-radius: 0 18px 18px 0;
+        background: rgba(200, 91, 31, 0.08);
+      }
+
+      .formula {
+        margin: 14px 0;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(24, 38, 58, 0.05);
+        font-family: "Times New Roman", serif;
+        font-size: 1.05rem;
+      }
+
+      .note-list,
+      .qa-list,
+      .compare-list {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+
+      .compare-table th,
+      .compare-table td {
+        border: 1px solid var(--line);
+        padding: 12px 14px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .compare-table th {
+        background: rgba(24, 38, 58, 0.05);
+      }
+
+      details {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.65);
+      }
+
+      summary {
+        cursor: pointer;
+        padding: 16px 18px;
+        font-weight: 700;
+      }
+
+      .details-body {
+        padding: 0 18px 18px;
+      }
+
+      .footer {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        h1 {
+          max-width: none;
+        }
+
+        .toc ul {
+          columns: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">In-Depth Study Notes</p>
+          <h1>Learning-Augmented Binary Search Trees</h1>
+          <p>
+            These notes are meant to be a full study companion for the paper by Honghao Lin, Tian
+            Luo, and David P. Woodruff from ICML 2022. They are written for understanding, revision,
+            viva preparation, and classroom explanation.
+          </p>
+          <div class="callout">
+            Core thesis: keep the treap, but replace random priorities with predicted priorities so
+            frequently accessed elements move closer to the root and average search cost drops.
+          </div>
+        </div>
+        <aside class="hero-side">
+          <p><strong>Paper metadata</strong></p>
+          <ul>
+            <li>Title: <em>Learning-Augmented Binary Search Trees</em></li>
+            <li>Authors: Honghao Lin, Tian Luo, David P. Woodruff</li>
+            <li>Venue: ICML 2022</li>
+            <li>Main structure used: treap</li>
+            <li>Main extra ingredient: rank or frequency oracle</li>
+            <li>Main question: can advice improve BSTs without losing BST functionality?</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="toc">
+        <p class="eyebrow">Table Of Contents</p>
+        <h2>Study Map</h2>
+        <ul>
+          <li><a href="#big-picture">1. Big picture</a></li>
+          <li><a href="#problem">2. Problem the paper solves</a></li>
+          <li><a href="#background">3. Background concepts</a></li>
+          <li><a href="#treap">4. What a treap is</a></li>
+          <li><a href="#oracle">5. What an oracle is here</a></li>
+          <li><a href="#method">6. Proposed method</a></li>
+          <li><a href="#ops">7. Operations supported</a></li>
+          <li><a href="#theory">8. Main theoretical results</a></li>
+          <li><a href="#zipf">9. Zipfian distribution notes</a></li>
+          <li><a href="#robustness">10. Robustness to noisy advice</a></li>
+          <li><a href="#weak-oracle">11. Weaker oracle model</a></li>
+          <li><a href="#shuffle">12. Removing random-order assumptions</a></li>
+          <li><a href="#experiments">13. Experiments</a></li>
+          <li><a href="#demo">14. Mapping to your website demo</a></li>
+          <li><a href="#strengths">15. Strengths and significance</a></li>
+          <li><a href="#limits">16. Limitations and critique</a></li>
+          <li><a href="#exam">17. Viva and exam questions</a></li>
+          <li><a href="#summary">18. Final summary</a></li>
+        </ul>
+      </section>
+
+      <section class="section" id="big-picture">
+        <p class="eyebrow">1. Big Picture</p>
+        <h2>What is this paper really trying to do?</h2>
+        <p>
+          The paper belongs to the area of <strong>learning-augmented algorithms</strong>. This area
+          asks a careful question: instead of replacing classical algorithms with machine learning,
+          can we <em>augment</em> them with predictions and still keep the strong structure of the
+          original algorithm?
+        </p>
+        <p>
+          Here the target is a binary search tree. Traditional balanced trees are reliable and support
+          many useful ordered operations, but they do not directly exploit access skew. In real
+          workloads, a small number of keys are often accessed much more often than the others.
+        </p>
+        <p>
+          The paper says: if we can predict which keys will be popular, we should shape the tree so
+          those keys are closer to the root before queries happen.
+        </p>
+      </section>
+
+      <section class="section" id="problem">
+        <p class="eyebrow">2. Problem</p>
+        <h2>What problem are the authors solving?</h2>
+        <div class="grid-2">
+          <article class="mini-card">
+            <span class="tag warm">Classical BST issue</span>
+            <p>
+              AVL Trees, Red-Black Trees, and random treaps offer good logarithmic-time access, but
+              they do not proactively bias the structure toward more frequently accessed items.
+            </p>
+          </article>
+          <article class="mini-card">
+            <span class="tag cool">What they want</span>
+            <p>
+              A search tree that still supports ordered BST operations such as successor and range
+              query, but is smarter about search frequency.
+            </p>
+          </article>
+        </div>
+        <p>
+          Another important part of the problem is <strong>dynamism</strong>. Static optimal BSTs can
+          be built if frequencies are known, but they do not naturally support dynamic insertions and
+          deletions. The authors want both:
+        </p>
+        <ul class="note-list">
+          <li>good expected search performance under skewed access distributions</li>
+          <li>support for ordinary BST operations and updates</li>
+        </ul>
+      </section>
+
+      <section class="section" id="background">
+        <p class="eyebrow">3. Background Concepts</p>
+        <h2>What should you know before reading the method?</h2>
+        <div class="grid-3">
+          <article class="mini-card">
+            <span class="tag cool">Binary search tree</span>
+            <p>
+              Left subtree keys are smaller, right subtree keys are larger. Search follows key
+              comparisons from root to leaf.
+            </p>
+          </article>
+          <article class="mini-card">
+            <span class="tag warm">Ordered operations</span>
+            <p>
+              BSTs support more than lookup: successor, predecessor, min/max, order statistics, and
+              range queries.
+            </p>
+          </article>
+          <article class="mini-card">
+            <span class="tag good">Learning-augmented algorithms</span>
+            <p>
+              An algorithm gets predictions from an oracle and uses them, but still remains a real
+              algorithm with structure, invariants, and performance analysis.
+            </p>
+          </article>
+        </div>
+        <div class="callout">
+          Important conceptual distinction: the paper is not doing “machine-learned indexes” that
+          fully replace search structure. It keeps the search tree and uses predictions to improve it.
+        </div>
+      </section>
+
+      <section class="section" id="treap">
+        <p class="eyebrow">4. Treap Background</p>
+        <h2>What exactly is a treap, and why does it fit this paper?</h2>
+        <p>
+          A treap is a data structure that simultaneously satisfies:
+        </p>
+        <ul class="note-list">
+          <li>the BST invariant on keys</li>
+          <li>the heap invariant on priorities</li>
+        </ul>
+        <p>
+          Each node has a key and a priority. If the priorities are random and unique, the treap is
+          expected to be balanced.
+        </p>
+        <div class="formula">
+          BST invariant: left.key &lt; node.key &lt; right.key
+          <br />
+          Heap invariant: parent.priority ≥ child.priority
+        </div>
+        <p>
+          Treaps are a natural fit because the structure is driven by priorities. That gives the
+          authors a clean place to inject predictions. Instead of random priorities, they can use
+          predicted importance.
+        </p>
+        <details>
+          <summary>Why not AVL, Red-Black, or Splay Trees?</summary>
+          <div class="details-body">
+            <p>
+              AVL and Red-Black Trees maintain balance through structural constraints, but they do not
+              have an obvious single parameter like “priority” that can absorb learning advice.
+            </p>
+            <p>
+              Splay Trees do adapt based on accesses, but the paper points out the overhead of many
+              rotations and the difficulty of designing a clean learning-augmented version.
+            </p>
+            <p>
+              Treaps are simple, dynamic, and prediction-friendly.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="oracle">
+        <p class="eyebrow">5. Oracle</p>
+        <h2>What is the oracle in this paper?</h2>
+        <p>
+          The oracle is a source of advice about item popularity. Specifically, it can predict either:
+        </p>
+        <ul class="note-list">
+          <li>the rank of each key by access frequency</li>
+          <li>or the estimated frequency itself</li>
+        </ul>
+        <p>
+          So when the paper says “oracle,” it does not mean magic. It means a predictor. It could be:
+        </p>
+        <ul class="note-list">
+          <li>a machine learning model</li>
+          <li>a sketch or streaming frequency estimator</li>
+          <li>another external system that estimates popularity</li>
+        </ul>
+        <div class="callout">
+          Simple interpretation: the oracle tells the tree which items are probably “hot.”
+        </div>
+        <p>
+          The paper motivates this by referring to frequency estimation tools and later uses learned
+          predictors from earlier work on real datasets.
+        </p>
+      </section>
+
+      <section class="section" id="method">
+        <p class="eyebrow">6. Proposed Method</p>
+        <h2>What does the paper actually propose?</h2>
+        <p>
+          The method is a <strong>learning-augmented treap</strong>. The authors assign priorities
+          based on predicted rank or frequency rather than random draws.
+        </p>
+        <div class="grid-2">
+          <article class="mini-card">
+            <span class="tag cool">Random treap</span>
+            <p>Priority is random, so the tree is balanced in expectation but workload-agnostic.</p>
+          </article>
+          <article class="mini-card">
+            <span class="tag good">Learned treap</span>
+            <p>
+              Priority is based on predicted importance, so popular items tend to rise toward the
+              root.
+            </p>
+          </article>
+        </div>
+        <div class="formula">
+          Higher predicted frequency or better predicted rank → higher priority → smaller depth in the
+          treap
+        </div>
+        <p>
+          Intuition: if item A is predicted to be searched much more often than item B, then A should
+          appear closer to the root, because that reduces the average number of comparisons over the
+          whole query sequence.
+        </p>
+        <details>
+          <summary>How to explain the method in one classroom paragraph</summary>
+          <div class="details-body">
+            <p>
+              “A treap uses priorities to decide shape. The paper replaces random priorities with
+              learned priorities from a frequency oracle. This preserves BST functionality, but makes
+              the tree better aligned with the real workload.”
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="ops">
+        <p class="eyebrow">7. Operations</p>
+        <h2>What operations does this structure support?</h2>
+        <p>
+          One of the paper’s most important claims is that this is not just a lookup gadget. It still
+          supports standard BST operations:
+        </p>
+        <ul class="note-list">
+          <li>access/search</li>
+          <li>insertion</li>
+          <li>deletion</li>
+          <li>successor and predecessor</li>
+          <li>range queries</li>
+          <li>priority updates</li>
+        </ul>
+        <p>
+          Insertion and deletion work the same treap way as usual: insert by key order, then rotate to
+          restore heap order; delete by rotating downward until leaf removal is possible.
+        </p>
+        <div class="callout">
+          This is one reason the paper matters: it preserves the “ordered data structure” nature of a
+          BST while still using predictions.
+        </div>
+      </section>
+
+      <section class="section" id="theory">
+        <p class="eyebrow">8. Theory</p>
+        <h2>Main theoretical results and how to understand them</h2>
+        <h3>8.1 Expected depth by rank</h3>
+        <p>
+          A central theorem says that if an item is the <em>i</em>-th most frequent element, then its
+          expected depth in the learned treap is:
+        </p>
+        <div class="formula">Expected depth of e_i ≈ 2H_i - 1</div>
+        <p>
+          Here H_i is the i-th harmonic number, which grows like log i. So the depth depends on the
+          item’s <strong>rank</strong>, not just on the total number of items.
+        </p>
+        <p>
+          That is the paper’s core win: very popular items can be significantly shallower than they
+          would be in a uniform balanced tree.
+        </p>
+
+        <h3>8.2 High-probability depth</h3>
+        <p>
+          The paper also gives a stronger statement: depth is not only good in expectation, but is
+          O(log i) with high probability. So popular items are usually near the root, not just on
+          average in a loose sense.
+        </p>
+
+        <h3>8.3 Tree balance</h3>
+        <p>
+          Another result says the whole tree remains well-behaved with constant probability, meaning
+          the learning augmentation does not destroy the structural usefulness of the treap.
+        </p>
+
+        <h3>8.4 Update costs</h3>
+        <p>
+          Insertions, deletions, and priority updates remain logarithmic in expected time.
+        </p>
+
+        <details>
+          <summary>Intuition behind the expected-depth theorem</summary>
+          <div class="details-body">
+            <p>
+              The proof idea relates the depth of an item to a randomized search process over the set
+              of higher-priority items. Only nodes with higher priority can become ancestors of a
+              given node. So for the i-th ranked item, the relevant competition set is basically the
+              top i items.
+            </p>
+            <p>
+              This makes the depth behave like a randomized search over i candidates, which explains
+              why the bound depends on log i.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="zipf">
+        <p class="eyebrow">9. Zipfian Case</p>
+        <h2>Why does the paper keep talking about Zipfian distributions?</h2>
+        <p>
+          A Zipfian distribution is one where a small number of items are extremely common and then
+          popularity falls off roughly like 1 / i^α.
+        </p>
+        <div class="formula">f_i ∝ 1 / i^α</div>
+        <p>
+          This is a very realistic model for:
+        </p>
+        <ul class="note-list">
+          <li>search queries</li>
+          <li>network traffic flows</li>
+          <li>word frequencies</li>
+          <li>many real access logs</li>
+        </ul>
+        <p>
+          The learned treap benefits strongly in this setting because there really are “hot” items to
+          exploit. If all items are nearly equally likely, prediction helps less.
+        </p>
+        <div class="callout">
+          Exam intuition: Zipfian distributions are exactly the kind of workloads where learned
+          priorities should matter the most.
+        </div>
+      </section>
+
+      <section class="section" id="robustness">
+        <p class="eyebrow">10. Noisy Advice</p>
+        <h2>What if the oracle is not perfect?</h2>
+        <p>
+          The paper explicitly studies noisy predictions. This matters because perfect frequency
+          knowledge is unrealistic.
+        </p>
+        <p>
+          The general message is:
+        </p>
+        <ul class="note-list">
+          <li>if the predicted rank is close to the true rank, performance stays near the ideal case</li>
+          <li>the learned treap is robust to a reasonable amount of oracle noise</li>
+          <li>the structure is argued to be no worse than a random treap up to an additive constant</li>
+        </ul>
+        <p>
+          This is crucial for learning-augmented algorithms in general. A prediction-augmented method
+          is only persuasive if it degrades gracefully when predictions are imperfect.
+        </p>
+        <div class="callout">
+          Best one-line explanation: good advice helps, bad advice should not destroy you.
+        </div>
+      </section>
+
+      <section class="section" id="weak-oracle">
+        <p class="eyebrow">11. Weaker Oracle</p>
+        <h2>What if the oracle only knows the top-k popular items?</h2>
+        <p>
+          The paper also considers a weaker setting where the oracle does not know the entire ranking.
+          Instead, it only identifies the top-k most frequent items.
+        </p>
+        <p>
+          In that case:
+        </p>
+        <ul class="note-list">
+          <li>top-k items get learned priorities</li>
+          <li>the remaining items keep random priorities</li>
+        </ul>
+        <p>
+          This is practically important. Many real systems can identify the hottest items well without
+          accurately ranking the entire tail.
+        </p>
+      </section>
+
+      <section class="section" id="shuffle">
+        <p class="eyebrow">12. Assumption Removal</p>
+        <h2>Why does the paper add a shuffled-key or two-tree trick?</h2>
+        <p>
+          Some of the theory assumes that the rank ordering behaves like a random permutation of the
+          key set. Real datasets may not satisfy that. The authors therefore describe a modification
+          that separates:
+        </p>
+        <ul class="note-list">
+          <li>the true ordered keys used for actual BST semantics</li>
+          <li>a randomized key assignment used to satisfy analytical assumptions</li>
+        </ul>
+        <p>
+          Conceptually, the system can maintain a learned structure over randomized surrogate keys and
+          a standard ordered structure over real keys, linking them together with pointers.
+        </p>
+        <p>
+          This section is valuable because it shows the authors are aware that their clean theory
+          assumptions are not always naturally true in raw datasets.
+        </p>
+      </section>
+
+      <section class="section" id="experiments">
+        <p class="eyebrow">13. Experiments</p>
+        <h2>What experiments did the paper run?</h2>
+        <h3>13.1 Synthetic experiments</h3>
+        <p>
+          The paper evaluates the learned treap on synthetic Zipfian distributions and compares total
+          comparisons against classical binary search tree data structures.
+        </p>
+        <p>
+          Main reported message: on synthetic skewed workloads, the learned treap outperforms the
+          classical baselines, with more than 25% improvement over the best classical trees in some
+          setups.
+        </p>
+
+        <h3>13.2 Real-world datasets</h3>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Dataset</th>
+              <th>What it is</th>
+              <th>Why it matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CAIDA Internet Traffic</td>
+              <td>Backbone traffic trace with many flows and highly uneven popularity</td>
+              <td>Shows the method on realistic network-style heavy-tail data</td>
+            </tr>
+            <tr>
+              <td>AOL Search Query</td>
+              <td>About 21 million search queries over 90 days</td>
+              <td>Shows the method on a real query workload that follows Zipf-like behavior</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>13.3 Oracle used in experiments</h3>
+        <p>
+          For the real-world experiments, the authors use frequency predictions from previous work by
+          Hsu et al. On the AOL dataset, the referenced model uses an LSTM-based sequence model that
+          reads queries character-by-character and predicts frequency.
+        </p>
+
+        <h3>13.4 Experimental takeaway</h3>
+        <p>
+          On real data, the learned treap is competitive with the strongest classical trees and shows
+          clear improvement over a non-learned treap. This is an important result because it shows
+          the method is not just mathematically elegant but also practical.
+        </p>
+      </section>
+
+      <section class="section" id="demo">
+        <p class="eyebrow">14. Demo Mapping</p>
+        <h2>How your website maps onto the paper</h2>
+        <ul class="note-list">
+          <li><strong>True workload chart:</strong> the real underlying query distribution</li>
+          <li><strong>Oracle prediction chart:</strong> the advice supplied to the learned treap</li>
+          <li><strong>Learned treap view:</strong> priorities are prediction-driven</li>
+          <li><strong>Random treap view:</strong> baseline with random priorities</li>
+          <li><strong>Average cost:</strong> average number of comparisons during simulated access</li>
+          <li><strong>Oracle modes:</strong> perfect, noisy, random, and adversarial approximations of advice quality</li>
+        </ul>
+        <div class="callout">
+          If your learned treap has a lower average cost than the random treap, your demo is
+          illustrating the paper’s central claim.
+        </div>
+      </section>
+
+      <section class="section" id="strengths">
+        <p class="eyebrow">15. Strengths</p>
+        <h2>Why is this paper significant?</h2>
+        <ul class="note-list">
+          <li>It augments a classical data structure instead of discarding it.</li>
+          <li>It preserves rich BST operations, not only simple lookup.</li>
+          <li>It gives both theory and experiments.</li>
+          <li>It studies imperfect predictions instead of assuming a magical predictor forever.</li>
+          <li>It uses a simple and elegant mechanism: priorities.</li>
+        </ul>
+        <p>
+          Conceptually, this paper is a strong example of hybrid algorithm design: classical structure
+          plus learned hints.
+        </p>
+      </section>
+
+      <section class="section" id="limits">
+        <p class="eyebrow">16. Limitations</p>
+        <h2>What are the limits or possible criticisms?</h2>
+        <div class="grid-2">
+          <article class="mini-card">
+            <span class="tag warm">Prediction dependence</span>
+            <p>
+              The method is only as good as the advice quality. If the oracle is poor, gains shrink.
+            </p>
+          </article>
+          <article class="mini-card">
+            <span class="tag cool">Assumptions in theory</span>
+            <p>
+              Some proofs rely on assumptions like random rank order, which need extra machinery to
+              relax.
+            </p>
+          </article>
+          <article class="mini-card">
+            <span class="tag good">Average-case orientation</span>
+            <p>
+              The paper is about improved expected behavior under useful distributions, not universal
+              worst-case dominance.
+            </p>
+          </article>
+          <article class="mini-card">
+            <span class="tag warm">System complexity</span>
+            <p>
+              In deployment, someone still has to maintain the frequency predictor or estimator.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="exam">
+        <p class="eyebrow">17. Exam & Viva Prep</p>
+        <h2>Questions you might be asked</h2>
+
+        <h3>Short-answer style</h3>
+        <ul class="qa-list">
+          <li><strong>What is the main idea?</strong> Use predicted access frequency or rank as treap priority.</li>
+          <li><strong>Why a treap?</strong> Because priorities control structure, so predictions fit naturally.</li>
+          <li><strong>What is the oracle?</strong> A predictor of item frequency or rank.</li>
+          <li><strong>What is the main theoretical insight?</strong> Node depth depends on rank, roughly logarithmically.</li>
+          <li><strong>Why does Zipf help?</strong> Because hot items exist and are worth moving upward.</li>
+          <li><strong>Why not use a hash table?</strong> Hash tables do not support ordered operations well.</li>
+        </ul>
+
+        <h3>Long-answer style</h3>
+        <div class="callout">
+          If asked “Explain the whole paper,” say:
+          <br /><br />
+          The paper studies how to use predictions to improve binary search trees without losing their
+          ordered functionality. It chooses treaps because treaps are simple randomized BSTs whose
+          shape is determined by priorities. The authors replace random priorities with learned
+          priorities derived from a frequency or rank oracle. They prove that highly ranked items are
+          shallow in the learned treap, especially under skewed distributions such as Zipfian ones.
+          They also analyze noisy predictions, weaker oracle models, and a modification that removes a
+          random-order assumption. Finally, they show experimentally that the learned treap improves
+          over classical search trees on synthetic and real workloads.
+        </div>
+
+        <details>
+          <summary>Possible viva trap: “Is this just a static optimal BST?”</summary>
+          <div class="details-body">
+            <p>
+              No. Static optimal BSTs use known frequencies to build an optimized tree, but they are
+              not as natural for dynamic updates. This paper focuses on treaps so that updates and
+              standard operations remain practical while still exploiting predicted frequencies.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Possible viva trap: “Is the oracle part of the data structure?”</summary>
+          <div class="details-body">
+            <p>
+              Not really. The oracle is external advice. The data structure consumes the predictions.
+              The learning-augmented perspective intentionally separates the predictor from the
+              algorithmic structure that uses it.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="summary">
+        <p class="eyebrow">18. Final Summary</p>
+        <h2>What should stay in your head after studying this paper?</h2>
+        <ol class="compare-list">
+          <li>A treap’s priority field is the key lever that makes learning augmentation easy.</li>
+          <li>The oracle predicts rank or frequency of accesses.</li>
+          <li>The learned treap puts likely hot items near the root.</li>
+          <li>Theoretical depth depends on rank, not just the total number of keys.</li>
+          <li>Skewed distributions like Zipfian ones are where the method shines.</li>
+          <li>The paper cares about robustness to prediction error.</li>
+          <li>The method preserves valuable BST operations, not only lookup.</li>
+          <li>This is a clean example of ML guiding an algorithm rather than replacing it.</li>
+        </ol>
+        <div class="callout">
+          Best final one-liner: <strong>the paper teaches us that predictions can be used as structural
+          advice for classical data structures.</strong>
+        </div>
+      </section>
+
+      <p class="footer">
+        Sources used for these notes: the ICML 2022 paper page, ICML slides, and the PMLR paper PDF
+        for the abstract, contribution list, theorem-level content, robustness sections, and
+        experimental setup. This file is a paraphrased study aid, not a verbatim copy of the paper.
+      </p>
+    </main>
+  </body>
+  </html>
